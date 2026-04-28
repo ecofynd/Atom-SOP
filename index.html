@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atom Locks — Execution Backbone SOPs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f6f3;
+  --bg2: #ffffff;
+  --surface: #ffffff;
+  --surface2: #f2f1ee;
+  --border: #e8e6e0;
+  --border-strong: #d0cdc6;
+  --text: #1a1916;
+  --text-muted: #6b6860;
+  --text-dim: #a8a59e;
+
+  --atom: #d95f2b;
+  --atom-hover: #c45526;
+  --atom-light: #b84d1f;
+  --atom-bg: #fdf1ec;
+  --atom-border: #f5c4ac;
+
+  --growth: #2563eb;
+  --growth-light: #1d4fbd;
+  --growth-bg: #eff4ff;
+  --growth-border: #bfcffd;
+
+  --shared: #0d9e6b;
+  --shared-light: #0a7d54;
+  --shared-bg: #edfaf4;
+  --shared-border: #a3e6cb;
+
+  --warn: #c47f17;
+  --warn-bg: #fef9ec;
+  --warn-border: #f5d98a;
+
+  --danger: #c43232;
+  --danger-bg: #fef2f2;
+  --danger-border: #f5b8b8;
+
+  --purple: #6d47c9;
+  --purple-bg: #f5f2fd;
+  --purple-border: #d0c2f7;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app { display: flex; min-height: 100vh; }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width: 256px;
+  min-height: 100vh;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+  overflow-y: auto;
+}
+
+.sidebar-header {
+  padding: 24px 20px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-mark {
+  width: 34px; height: 34px;
+  background: var(--atom);
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 6px rgba(217,95,43,0.3);
+}
+.logo-mark svg { width: 16px; height: 16px; fill: white; }
+
+.brand-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.01em;
+}
+.brand-sub {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 2px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sidebar-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding: 18px 20px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  border-left: 2px solid transparent;
+  position: relative;
+}
+.nav-item:hover { background: var(--bg); }
+.nav-item.active {
+  background: var(--atom-bg);
+  border-left-color: var(--atom);
+}
+.nav-icon { font-size: 14px; opacity: 0.55; flex-shrink: 0; transition: opacity 0.12s; }
+.nav-item.active .nav-icon { opacity: 1; }
+.nav-item:hover .nav-icon { opacity: 0.8; }
+
+.nav-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 400;
+  flex: 1;
+  transition: color 0.12s;
+}
+.nav-item.active .nav-label { font-weight: 500; color: var(--text); }
+.nav-item:hover .nav-label { color: var(--text); }
+
+.nav-owner {
+  font-size: 9px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.own-atom { background: var(--atom-bg); color: var(--atom-light); border: 1px solid var(--atom-border); }
+.own-growth { background: var(--growth-bg); color: var(--growth-light); border: 1px solid var(--growth-border); }
+.own-shared { background: var(--shared-bg); color: var(--shared-light); border: 1px solid var(--shared-border); }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+.legend-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+.legend-row {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 7px; font-size: 12px; color: var(--text-muted);
+}
+.legend-row:last-child { margin-bottom: 0; }
+.leg-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* ─── MAIN ─── */
+.main {
+  margin-left: 256px;
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.top-bar {
+  padding: 20px 36px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg2);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: var(--shadow-sm);
+}
+
+.page-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+}
+.page-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+.top-meta { display: flex; gap: 10px; align-items: center; }
+.meta-pill {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  background: var(--bg);
+}
+
+/* ─── CONTENT ─── */
+.content { padding: 32px 36px; flex: 1; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ─── OWNER BANNER ─── */
+.owner-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 20px;
+  border-radius: var(--radius-xl);
+  margin-bottom: 24px;
+  border: 1px solid;
+}
+.banner-atom { background: var(--atom-bg); border-color: var(--atom-border); }
+.banner-growth { background: var(--growth-bg); border-color: var(--growth-border); }
+.banner-shared { background: var(--shared-bg); border-color: var(--shared-border); }
+
+.banner-emoji { font-size: 20px; line-height: 1; flex-shrink: 0; margin-top: 2px; }
+.banner-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.banner-atom .banner-title { color: var(--atom); }
+.banner-growth .banner-title { color: var(--growth); }
+.banner-shared .banner-title { color: var(--shared); }
+.banner-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+/* ─── KPI ROW ─── */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+}
+.kpi-label { font-size: 10px; color: var(--text-dim); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+.kpi-val { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; }
+.kpi-ctx { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
+.kv-green { color: var(--shared); }
+.kv-amber { color: var(--warn); }
+.kv-red { color: var(--danger); }
+.kv-neutral { color: var(--text); }
+
+/* ─── SOP CARD ─── */
+.sop-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 20px 22px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+  animation: fadeUp 0.25s ease both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.sop-card:nth-child(2) { animation-delay: 0.05s; }
+.sop-card:nth-child(3) { animation-delay: 0.10s; }
+.sop-card:nth-child(4) { animation-delay: 0.15s; }
+
+.card-header {
+  display: flex; align-items: center; gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.card-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  flex: 1;
+}
+
+/* ─── BADGES ─── */
+.badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 20px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border: 1px solid;
+}
+.b-atom    { background: var(--atom-bg);   color: var(--atom-light);   border-color: var(--atom-border); }
+.b-growth  { background: var(--growth-bg); color: var(--growth-light); border-color: var(--growth-border); }
+.b-shared  { background: var(--shared-bg); color: var(--shared-light); border-color: var(--shared-border); }
+.b-weekly  { background: var(--shared-bg); color: var(--shared-light); border-color: var(--shared-border); }
+.b-trigger { background: var(--warn-bg);   color: var(--warn);         border-color: var(--warn-border); }
+.b-monthly { background: var(--growth-bg); color: var(--growth-light); border-color: var(--growth-border); }
+.b-critical{ background: var(--danger-bg); color: var(--danger);       border-color: var(--danger-border); }
+
+/* ─── STEPS ─── */
+.steps { list-style: none; }
+.step-item {
+  display: flex;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: flex-start;
+}
+.step-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+.step-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  flex-shrink: 0; margin-top: 1px;
+}
+.sn-atom    { background: var(--atom-bg);   color: var(--atom); border: 1px solid var(--atom-border); }
+.sn-growth  { background: var(--growth-bg); color: var(--growth); border: 1px solid var(--growth-border); }
+.sn-neutral { background: var(--surface2);  color: var(--text-muted); border: 1px solid var(--border); }
+.sn-warn    { background: var(--warn-bg);   color: var(--warn); border: 1px solid var(--warn-border); }
+
+.step-text { flex: 1; color: var(--text-muted); line-height: 1.6; font-size: 13px; }
+.step-text strong { color: var(--text); font-weight: 500; }
+
+.step-tag {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  margin-left: 5px;
+  white-space: nowrap;
+  font-weight: 600;
+  border: 1px solid;
+}
+.tag-owns    { background: var(--atom-bg);   color: var(--atom-light);   border-color: var(--atom-border); }
+.tag-growth  { background: var(--growth-bg); color: var(--growth-light); border-color: var(--growth-border); }
+.tag-sla     { background: var(--growth-bg); color: var(--growth-light); border-color: var(--growth-border); }
+.tag-block   { background: var(--danger-bg); color: var(--danger);       border-color: var(--danger-border); }
+.tag-do      { background: var(--shared-bg); color: var(--shared-light); border-color: var(--shared-border); }
+.tag-approve { background: var(--warn-bg);   color: var(--warn);         border-color: var(--warn-border); }
+
+/* ─── RULES ─── */
+.rule {
+  padding: 12px 16px;
+  margin: 12px 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  border-left: 3px solid;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+.rule strong { color: var(--text); font-weight: 500; }
+.rule-blue   { background: var(--growth-bg); border-color: var(--growth); }
+.rule-red    { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+.rule-amber  { background: var(--warn-bg);   border-color: var(--warn); }
+.rule-green  { background: var(--shared-bg); border-color: var(--shared); }
+.rule-purple { background: var(--purple-bg); border-color: var(--purple); }
+
+/* ─── HANDOFF ─── */
+.handoff-grid { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 16px; }
+.handoff-row {
+  display: grid;
+  grid-template-columns: 1fr 28px 1fr;
+  gap: 8px;
+  align-items: center;
+}
+.hbox {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+}
+.hbox-label {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px;
+}
+.hbox.atom   .hbox-label { color: var(--atom); }
+.hbox.growth .hbox-label { color: var(--growth); }
+.hbox-text { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+.hbox-sla  { font-size: 11px; color: var(--text-dim); margin-top: 4px; font-style: italic; }
+.harrow    { text-align: center; color: var(--text-dim); font-size: 16px; }
+
+/* ─── TABLE ─── */
+.sla-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0; }
+.sla-table th {
+  text-align: left; padding: 8px 10px;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--text-dim);
+  border-bottom: 2px solid var(--border);
+  background: var(--bg);
+}
+.sla-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  vertical-align: top;
+  font-size: 12px;
+}
+.sla-table tr:last-child td { border-bottom: none; }
+.sla-table tbody tr:hover td { background: var(--bg); }
+.own-atom   { color: var(--atom);   font-weight: 500; }
+.own-growth { color: var(--growth); font-weight: 500; }
+.own-shared { color: var(--shared); font-weight: 500; }
+.sev { font-size: 10px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; font-weight: 600; border: 1px solid; }
+.sev-high { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+.sev-med  { background: var(--warn-bg);   color: var(--warn);   border-color: var(--warn-border); }
+.sev-low  { background: var(--shared-bg); color: var(--shared); border-color: var(--shared-border); }
+
+/* ─── DO / DONT ─── */
+.do-dont { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 4px; }
+@media(max-width:700px){ .do-dont { grid-template-columns: 1fr; } }
+.do-box { border-radius: var(--radius-lg); padding: 14px 16px; font-size: 13px; border: 1px solid; }
+.do-box.do   { background: var(--shared-bg); border-color: var(--shared-border); }
+.do-box.dont { background: var(--danger-bg); border-color: var(--danger-border); }
+.do-box .dh { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+.do-box.do .dh   { color: var(--shared); }
+.do-box.dont .dh { color: var(--danger); }
+.do-box ul  { padding-left: 14px; }
+.do-box li  { margin: 5px 0; color: var(--text-muted); line-height: 1.5; }
+
+/* ─── DECISION ─── */
+.decision {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  margin: 14px 0;
+}
+.decision-q {
+  font-size: 11px; font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.decision-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.dchoice {
+  flex: 1; min-width: 130px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-size: 12px; color: var(--text-muted);
+  box-shadow: var(--shadow-sm);
+}
+.dchoice b { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+.dchoice.green b { color: var(--shared); }
+.dchoice.amber b { color: var(--warn); }
+.dchoice.red   b { color: var(--danger); }
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 2px; }
+
+/* ─── PLATFORM TAG ─── */
+.platform-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 600;
+  padding: 2px 7px; border-radius: 4px;
+  letter-spacing: 0.03em;
+  margin-left: 5px; vertical-align: middle;
+}
+.pt-sc { background: #fff4e6; color: #c45526; border: 1px solid #f5c4ac; }
+.pt-vc { background: #e8f0ff; color: #1a47b8; border: 1px solid #b0c5fc; }
+.pt-both { background: #f0f4ff; color: #3730a3; border: 1px solid #c7d2fe; }
+
+/* ─── PLATFORM TABS ─── */
+.platform-row {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 16px; padding: 10px 14px;
+  background: var(--bg);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+}
+.pt-label { font-size: 11px; font-weight: 600; color: var(--text-dim); letter-spacing: 0.05em; text-transform: uppercase; margin-right: 4px; }
+.pt-chip {
+  font-size: 11px; font-weight: 600;
+  padding: 3px 10px; border-radius: 20px; border: 1px solid;
+}
+
+@media(max-width:860px) {
+  .sidebar { width: 220px; }
+  .main { margin-left: 220px; }
+  .content { padding: 24px 20px; }
+  .top-bar { padding: 16px 20px; }
+}
+@media(max-width:640px){
+  .sidebar { display: none; }
+  .main { margin-left: 0; }
+  .handoff-row { grid-template-columns: 1fr; }
+  .harrow { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M12 1C8.676 1 6 3.676 6 7v1H4v14h16V8h-2V7c0-3.324-2.676-6-6-6zm0 2c2.276 0 4 1.724 4 4v1H8V7c0-2.276 1.724-4 4-4zm0 9a2 2 0 0 1 2 2 2 2 0 0 1-1 1.732V17h-2v-1.268A2 2 0 0 1 10 14a2 2 0 0 1 2-2z"/></svg>
+    </div>
+    <div class="brand-name">Atom Locks</div>
+    <div class="brand-sub">Execution Backbone · SOPs</div>
+  </div>
+
+  <div class="sidebar-section-label">Atom Locks Owns</div>
+  <div class="nav-item active" onclick="show('inv',this)"><span class="nav-icon">📦</span><span class="nav-label">Inventory & Supply</span><span class="nav-owner own-atom">Atom</span></div>
+  <div class="nav-item" onclick="show('pricing',this)"><span class="nav-icon">💰</span><span class="nav-label">Pricing Decisions</span><span class="nav-owner own-atom">Atom</span></div>
+  <div class="nav-item" onclick="show('catalog',this)"><span class="nav-icon">🏷️</span><span class="nav-label">Catalog & Compliance</span><span class="nav-owner own-atom">Atom</span></div>
+  <div class="nav-item" onclick="show('cx',this)"><span class="nav-icon">⭐</span><span class="nav-label">Customer Experience</span><span class="nav-owner own-atom">Atom</span></div>
+  <div class="nav-item" onclick="show('finance',this)"><span class="nav-icon">📑</span><span class="nav-label">Finance & Compliance</span><span class="nav-owner own-atom">Atom</span></div>
+
+  <div class="sidebar-section-label">Growth Directs</div>
+  <div class="nav-item" onclick="show('creative',this)"><span class="nav-icon">🎨</span><span class="nav-label">Creative Production</span><span class="nav-owner own-shared">Shared</span></div>
+
+  <div class="sidebar-section-label">Shared Ownership</div>
+  <div class="nav-item" onclick="show('content',this)"><span class="nav-icon">📸</span><span class="nav-label">Content Creation</span><span class="nav-owner own-shared">Shared</span></div>
+  <div class="nav-item" onclick="show('review',this)"><span class="nav-icon">📊</span><span class="nav-label">Weekly Review</span><span class="nav-owner own-shared">Shared</span></div>
+  <div class="nav-item" onclick="show('targets',this)"><span class="nav-icon">🎯</span><span class="nav-label">Sales Targets</span><span class="nav-owner own-shared">Shared</span></div>
+
+  <div class="sidebar-footer">
+    <div class="legend-title">Ownership key</div>
+    <div class="legend-row"><div class="leg-dot" style="background:var(--atom)"></div>Atom Locks owns & executes</div>
+    <div class="legend-row"><div class="leg-dot" style="background:var(--growth)"></div>Growth Team owns & executes</div>
+    <div class="legend-row"><div class="leg-dot" style="background:var(--shared)"></div>Shared — SLA required</div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main">
+  <div class="top-bar">
+    <div>
+      <div class="page-title" id="page-title">Inventory & Supply Chain</div>
+      <div class="page-sub" id="page-sub">Stock planning · Seller Central & Vendor Central · Stockout prevention</div>
+    </div>
+    <div class="top-meta">
+      <span class="meta-pill">Weekly review: Monday</span>
+      <span class="meta-pill">v1.0 · 2025</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ─── INVENTORY ─── -->
+    <div class="panel active" id="panel-inv">
+      <div class="owner-banner banner-atom">
+        <div class="banner-emoji">📦</div>
+        <div class="banner-body">
+          <div class="banner-title">Atom Locks owns this entirely</div>
+          <div class="banner-desc">If stock runs out, no amount of ads or listing optimization can fix it. This is your single highest-leverage responsibility. A stockout on a top SKU kills organic rank, BSR, and keyword indexing simultaneously — recovery takes 3–6 weeks.</div>
+        </div>
+      </div>
+
+      <div class="platform-row">
+        <span class="pt-label">Platforms</span>
+        <span class="pt-chip pt-sc">Seller Central</span>
+        <span class="pt-chip pt-vc">Vendor Central</span>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-card"><div class="kpi-label">Reorder trigger</div><div class="kpi-val kv-amber">45 days</div><div class="kpi-ctx">Raise PO immediately</div></div>
+        <div class="kpi-card"><div class="kpi-label">Emergency level</div><div class="kpi-val kv-red">&lt;20 days</div><div class="kpi-ctx">Same-day PO + alert growth</div></div>
+        <div class="kpi-card"><div class="kpi-label">Max FBA cover</div><div class="kpi-val kv-green">90 days</div><div class="kpi-ctx">Avoid long-term fees</div></div>
+        <div class="kpi-card"><div class="kpi-label">Lead time buffer</div><div class="kpi-val kv-neutral">+7 days</div><div class="kpi-ctx">Always add to factory ETA</div></div>
+      </div>
+
+      <div class="sop-card">
+        <div class="card-header">
+          <span class="badge b-weekly">Every Monday</span>
+          <span class="card-title">Weekly inventory control checklist</span>
+          <span class="badge b-atom">Atom Locks</span>
+        </div>
+        <ul class="steps">
+          <li class="step-item">
+            <span class="step-num sn-atom">1</span>
+            <span class="step-text">
+              <span class="platform-tag pt-sc">SC</span> Inventory → FBA Inventory → check <strong>"Days of Supply"</strong> per SKU. Sort ascending — lowest cover first.
+              <span class="platform-tag pt-vc">VC</span> Retail Analytics → Inventory Health — check <strong>Weeks of Cover</strong> per ASIN and flag anything below 6 weeks.
+              <span class="step-tag tag-owns">you own</span>
+            </span>
+          </li>
+          <li class="step-item">
+            <span class="step-num sn-atom">2</span>
+            <span class="step-text">Any SKU under 45 days / 6 weeks cover → raise PO with factory <strong>same day</strong>. Do not wait for the growth team to flag it. <span class="step-tag tag-owns">you own</span>
+            </span>
+          </li>
+          <li class="step-item">
+            <span class="step-num sn-atom">3</span>
+            <span class="step-text">
+              <span class="platform-tag pt-vc">VC</span> Accept or reject Amazon's Purchase Orders in Vendor Central within <strong>24 hours</strong> of receipt. Unanswered POs expire and create availability gaps.
+              <span class="step-tag tag-block">time-sensitive</span>
+            </span>
+          </li>
+          <li class="step-item">
+            <span class="step-num sn-atom">4</span>
+            <span class="step-text">
+              <span class="platform-tag pt-sc">SC</span> Coordinate FBA shipment creation (Send to Amazon). Share <strong>Shipment ID + tracking number</strong> with growth team after dispatch.
+              <span class="step-tag tag-owns">you own</span>
+            </span>
+          </li>
+          <li class="step-item">
+            <span class="step-num sn-atom">5</span>
+            <span class="step-text">Any SKU over 90 days of cover → flag to growth team. They'll plan a deal or coupon to reduce excess before <strong>storage fee periods</strong>. <span class="step-tag tag-owns">you flag</span>
+            </span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="decision">
+        <div class="decision-q">When you get your factory stock update — what to do</div>
+        <div class="decision-row">
+          <div class="dchoice green"><b>Stock &gt; 45 days</b>No action needed. Monitor next Monday.</div>
+          <div class="dchoice amber"><b>Stock 20–45 days</b>Raise PO now. Share ETA with growth team so they can plan ad budgets.</div>
+          <div class="dchoice red"><b>Stock &lt; 20 days</b>Emergency PO today. Alert growth team immediately — ads will be paused.</div>
+        </div>
+      </div>
+
+      <div class="rule rule-red"><strong>A stockout kills rank.</strong> Organic rank, BSR position, and keyword indexing all collapse simultaneously. Recovery takes 3–6 weeks minimum. There is no ad fix for a stockout.</div>
+      <div class="rule rule-amber">FBA check-in takes 3–7 business days after delivery. <strong>Vendor Central PO delivery windows</strong> must also be met — late deliveries trigger chargebacks and availability drops. Always plan 7 days ahead of your critical threshold.</div>
+    </div>
+
+    <!-- ─── PRICING ─── -->
+    <div class="panel" id="panel-pricing">
+      <div class="owner-banner banner-atom">
+        <div class="banner-emoji">💰</div>
+        <div class="banner-body">
+          <div class="banner-title">Atom Locks owns all pricing decisions</div>
+          <div class="banner-desc">Growth team recommends. Atom Locks decides. Price changes affect ACoS, CVR, BSR, and Buy Box simultaneously — always communicate before changing anything, even by ₹50.</div>
+        </div>
+      </div>
+
+      <div class="platform-row">
+        <span class="pt-label">Platforms</span>
+        <span class="pt-chip pt-sc">Seller Central — direct price control</span>
+        <span class="pt-chip pt-vc">Vendor Central — suggested to Amazon</span>
+      </div>
+
+      <div class="sop-card">
+        <div class="card-header">
+          <span class="badge b-trigger">Decision Framework</span>
+          <span class="card-title">How pricing decisions get made</span>
+        </div>
+        <ul class="steps">
+          <li class="step-item"><span class="step-num sn-growth">G</span><span class="step-text">Growth team monitors competitor pricing weekly. Recommendation sent as a brief: competitor price, CVR impact estimate, margin context. <span class="step-tag tag-growth">growth initiates</span></span></li>
+          <li class="step-item"><span class="step-num sn-atom">A</span><span class="step-text">Atom Locks reviews within <strong>48 hours</strong> — approves, rejects, or counters. Final call is always yours. <span class="step-tag tag-approve">atom decides</span></span></li>
+          <li class="step-item"><span class="step-num sn-growth">G</span><span class="step-text">
+            Once approved, growth updates the price and monitors ACoS + CVR for 7 days.
+            <span class="platform-tag pt-sc">SC</span> Direct price update in Seller Central.
+            <span class="platform-tag pt-vc">VC</span> Manufacturer Price suggestion submitted — note Amazon is not obligated to match it.
+            <span class="step-tag tag-growth">growth executes</span>
+          </span></li>
+          <li class="step-item"><span class="step-num sn-atom">A</span><span class="step-text">For discounts, coupons, Lightning Deals — Atom Locks <strong>confirms budget impact and margin floor</strong> before submission. <span class="step-tag tag-approve">atom approves budget</span></span></li>
+        </ul>
+      </div>
+
+      <div class="sop-card">
+        <div class="card-header">
+          <span class="badge b-critical">Price War Protocol</span>
+          <span class="card-title">When a competitor undercuts your price</span>
+        </div>
+        <ul class="steps">
+          <li class="step-item"><span class="step-num sn-growth">1</span><span class="step-text">Growth flags within 24 hours: competitor ASIN, price gap, CVR and BSR impact over last 7 days. <span class="step-tag tag-growth">growth monitors</span></span></li>
+          <li class="step-item"><span class="step-num sn-atom">2</span><span class="step-text">Atom Locks decides within 48 hours: <strong>match price / hold price / add value</strong> (bundle or coupon). <span class="step-tag tag-approve">atom decides</span></span></li>
+          <li class="step-item"><span class="step-num sn-neutral">3</span><span class="step-text">Never drop below your profitability floor. <strong>Share your margin floor with growth once</strong> — they will never recommend below it. <span class="step-tag tag-do">set once</span></span></li>
+          <li class="step-item"><span class="step-num sn-growth">4</span><span class="step-text">If CVR drops &gt;15% for 7 days with no pricing response → growth escalates to a <strong>strategy call, not a message</strong>. <span class="step-tag tag-growth">growth escalates</span></span></li>
+        </ul>
+      </div>
+
+      <div class="rule rule-red">Never change price on Seller Central or submit a new Manufacturer Price on Vendor Central without informing growth first — even by ₹50. Price changes reset the CVR baseline and distort ACoS targets mid-week.</div>
+      <div class="rule rule-purple">Share your margin floor with growth team once and keep it updated. Without it, deal and discount decisions are made blind.</div>
+    </div>
+
+    <!-- ─── CATALOG ─── -->
+    <div class="panel" id="panel-catalog">
+      <div class="owner-banner banner-atom">
+        <div class="banner-emoji">🏷️</div>
+        <div class="banner-body">
+          <div class="banner-title">Atom Locks owns product truth</div>
+          <div class="banner-desc">Specs, certifications, barcodes, compliance. Growth writes and manages the listing — Atom Locks is the source of record. Wrong info causes suppression, returns, and account risk on both platforms.</div>
+        </div>
+      </div>
+
+      <div class="platform-row">
+        <span class="pt-label">Platforms</span>
+        <span class="pt-chip pt-sc">Seller Central</span>
+        <span class="pt-chip pt-vc">Vendor Central</span>
+      </div>
+
+      <div class="sop-card">
+        <div class="card-header">
+          <span class="badge b-trigger">Before Any SKU Goes Live</span>
+          <span class="card-title">Product information handover — Atom Locks → Growth</span>
+        </div>
+        <ul class="steps">
+          <li class="step-item"><span class="step-num sn-atom">1</span><span class="step-text">Share complete <strong>product spec sheet</strong>: dimensions (cm), weight (kg), colour variants, materials, box contents. Required for both SC and VC catalog setup. <span class="step-tag tag-owns">atom provides</span></span></li>
+          <li class="step-item"><span class="step-num sn-atom">2</span><span class="step-text">Share all <strong>certifications</strong>: BIS, ISI, CE, RoHS, safety marks. These appear in listings and backend keywords and are mandatory for VC compliance submissions. <span class="step-tag tag-owns">atom provides</span></span></li>
+          <li class="step-item"><span class="step-num sn-atom">3</span><span class="step-text"><span class="platform-tag pt-sc">SC</span> Confirm <strong>FNSKU barcode placement</strong> on every unit. Minimum sticker size: 25×10mm.<span class="step-tag tag-owns">atom owns</span></span></li>
+          <li class="step-item"><span class="step-num sn-atom">4</span><span class="step-text"><span class="platform-tag pt-vc">VC</span> Ensure <strong>GS1 barcodes (EAN/UPC)</strong> are registered and accurate. Vendor Central requires valid barcodes for all catalog submissions — mismatched barcodes block onboarding. <span class="step-tag tag-block">blocks VC launch</span></span></li>
+          <li class="step-item"><span class="step-num sn-warn">!</span><span class="step-text">If <strong>Brand Registry is not enrolled</strong> — enroll it now. Protects listings on both platforms. Unlocks A+, Sponsored Brands, and Stores on SC; improves catalog authority on VC. <span class="step-tag tag-block">blocks everything</span></span></li>
+          <li class="step-item"><span class="step-num sn-atom">6</span><span class="step-text">Catalog approvals (hazmat, restricted category) — Atom Locks provides supporting documents. Growth manages submission on both platforms. <span class="step-tag tag-sla">SLA: 48 hrs</span></span></li>
+        </ul>
+      </div>
+
+      <div class="sop-card">
+        <div class="card-header">
+          <span class="badge b-critical">Suppression Response</span>
+          <span class="card-title">When a listing gets suppressed — who does what</span>
+        </div>
+        <ul class="steps">
+          <li class="step-item"><span class="step-num sn-growth">G</span><span class="step-text">Growth identifies suppression reason within <strong>2 hours</strong> of alert on either SC or VC. Shares root cause with Atom Locks. <span class="step-tag tag-growth">growth diagnoses</span></span></li>
+          <li class="step-item"><span class="step-num sn-atom">A</span><span class="step-text">If fix requires compliance document, new image, or spec correction — Atom Locks provides within <strong>24 hours</strong>. <span class="step-tag tag-sla">SLA: 24 hrs</span></span></li>
+          <li class="step-item"><span class="step-num sn-growth">G</span><span class="step-text">Growth resubmits fix and monitors re-indexing within 72 hours. Confirms listing active and searchable on the affected platform. <span class="step-tag tag-growth">growth fixes</span></span></li>
+          <li class="step-item"><span class="step-num sn-warn">!</span><span class="step-text">Suppressed &gt;48 hours → growth opens Seller/Vendor Support case. Atom Locks provides authorization if needed. <span class="step-tag tag-block">revenue at risk</span></span></li>
+        </ul>
+      </div>
+
+      <div class="rule rule-red">Brand Registry must be active before any SKU launches on either platform. Without it, anyone can edit your SC listing. On VC, unverified brand status reduces catalog control and brand protection.</div>
+    </div>
+
+    <!-- ─── CREATIVE ─── -->
+    <div class="panel" id="panel-creative">
+      <div class="owner-banner banner-shared">
+        <div class="banner-emoji">🎨</div>
+        <div class="banner-body">
+          <div class="banner-title">Growth directs → Atom Locks produces</div>
+          <div class="banner-desc">Growth provides the brief, references, and strategy. Atom Locks owns shoot logistics, execution, and file delivery. Creative production is on the critical path — a delayed shoot delays every go-live date.</div>
+        </div>
+      </div>
+
+      <div class="sop-card">
+        <div class="card-header">
+          <span class="badge b-trigger">Creative Handoff Model</span>
+          <span class="card-title">Step-by-step production flow</span>
+        </div>
+        <div class="handoff-grid">
+          <div class="handoff-row">
+            <div class="hbox growth"><div class="hbox-label">Growth Team</div><div class="hbox-text">Shot list, angle references, key features to highlight, competitor benchmark, A+ layout brief</div><div class="hbox-sla">Delivered 14 days before shoot</div></div>
+            <div class="harrow">→</div>
+            <div class="hbox atom"><div class="hbox-label">Atom Locks</div><div class="hbox-text">Books photographer/videographer, arranges samples, manages shoot day, delivers raw files</div><div class="hbox-sla">Raw files within 5 days post-shoot</div></div>
+          </div>
+          <div class="handoff-row">
+            <div class="hbox growth"><div class="hbox-label">Growth Team</div><div class="hbox-text">Reviews raw files, selects hero images, sends editing brief with callouts and text overlay instructions</div><div class="hbox-sla">Review within 48 hrs of delivery</div></div>
+            <div class="harrow">→</div>
+            <div class="hbox atom"><div class="hbox-label">Atom Locks</div><div class="hbox-text">Sends to editor per brief. Returns edited files for final sign-off</div><div class="hbox-sla">Edited files within 5 working days</div></div>
+          </div>
+          <div class="handoff-row">
+            <div class="hbox growth"><div class="hbox-label">Growth Team</div><div class="hbox-text">Final upload to listing, A+ content, Storefront, ad creatives — on both SC and VC where applicable</div><div class="hbox-sla">Live within 24 hrs of approval</div></div>
+            <div class="harrow">→</div>
+            <div class="hbox atom"><div class="hbox-label">Atom Locks</div><div class="hbox-text">Approves final images. Confirms all product details are factually accurate</div><div class="hbox-sla">Approval within 48 hrs</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="do-dont">
+        <div class="do-box do">
+          <p class="dh">Atom Locks must provide</p>
+          <ul>
+            <li>Physical product samples (2 units minimum)</li>
+            <li>All colour/variant options for catalogue shoots</li>
+            <li>Packaging in final production state</li>
+            <li>Lifestyle props relevant to use case (door, key, home setup)</li>
+            <li>Written approval on final images before upload</li>
+          </ul>
+        </div>
+        <div class="do-box dont">
+          <p class="dh">Never do this</p>
+          <ul>
+            <li>Send old factory photos — not usable on Amazon</li>
+            <li>Approve images without checking product details</li>
+            <li>Change packaging after shoot without telling growth</li>
+            <li>Book a photographer without receiving our brief first</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="rule rule-amber">Book photographers 3 weeks in advance minimum. Creative delays cascade into listing delays, launch delays, and missed ranking windows — on both Seller Central and Vendor Central.</div>
+    </div>
+
+    <!-- ─── CUSTOMER EXPERIENCE ─── -->
+    <div class="panel" id="panel-cx">
+      <div class="owner-banner banner-atom">
+        <div class="banner-emoji">⭐</div>
+        <div class="banner-body">
+          <div class="banner-title">Atom Locks owns customer experience</div>
+          <div class="banner-desc">Reviews, returns, complaints — these directly impact ratings and CVR. The difference between a 4.0 and 4.4 rating is a 15–20% revenue swing on the same ad spend. On Vendor Central, customer feedback also influences Amazon's reorder decisions.</div>
+        </div>
+      </div>
+
+      <div class="platform-row">
+        <span class="pt-label">Platforms</span>
+        <span class="pt-chip pt-sc">Seller Central — direct response tools</span>
+        <span class="pt-chip pt-vc">Vendor Central — Contact Us + Voice of Customer</span>
+      </div>
+
+      <div class="sop-card">
+        <div class="card-header">
+          <span class="badge b-weekly">Every Monday</span>
+          <span class="card-title">Review & rating hygiene</span>
+          <span class="badge b-atom">Atom Locks</span>
+        </div>
+        <ul class="steps">
+          <li class="step-item"><span class="step-num sn-atom">1</span><span class="step-text">Check all <strong>1–3 star reviews</strong> posted in the last 7 days. Respond via Seller Central within 24 hours. <span class="step-tag tag-sla">SLA: 24 hrs</span></span></li>
+          <li class="step-item"><span class="step-num sn-atom">2</span><span class="step-text">Categorize each negative review: <strong>product defect / shipping damage / expectation mismatch</strong>. Share category count with growth team weekly. <span class="step-tag tag-sla">send weekly</span></span></li>
+          <li class="step-item"><span class="step-num sn-atom">3</span><span class="step-text"><span class="platform-tag pt-vc">VC</span> Check <strong>Voice of Customer</strong> dashboard in Vendor Central weekly. Flag any ASIN with "Poor" or "Very Poor" customer experience status to growth immediately. <span class="step-tag tag-block">escalate now</span></span></li>
+          <li class="step-item"><span class="step-num sn-warn">!</span><span class="step-text">3+ customers report the <strong>same defect in one week</strong> → escalate to growth team immediately. Ads may need pausing on SC; VC availability may be affected. <span class="step-tag tag-block">escalate now</span></span></li>
+          <li class="step-item"><span class="step-num sn-atom">5</span><span class="step-text"><span class="platform-tag pt-sc">SC</span> Use Amazon's <strong>"Request a Review" button</strong> for all orders 5–30 days old. Do this in bulk every Monday. Takes 10 minutes. <span class="step-tag tag-do">do weekly</span></span></li>
+          <li class="step-item"><span class="step-num sn-atom">6</span><span class="step-text">Handle <strong>return requests within 48 hours</strong>. Delayed responses increase A-to-Z claims on SC and damage account health metrics on both platforms. <span class="step-tag tag-sla">SLA: 48 hrs</span></span></li>
+        </ul>
+      </div>
+
+      <div class="sop-card">
+        <div class="card-header">
+          <span class="badge b-trigger">Response SLA Matrix</span>
+          <span class="card-title">Situation → Action → Owner → Deadline</span>
+        </div>
+        <table class="sla-table">
+          <thead><tr><th>Situation</th><th>Action</th><th>Owner</th><th>SLA</th></tr></thead>
+          <tbody>
+            <tr><td>1–2 star review posted</td><td>Respond via Seller Central</td><td><span class="own-atom">Atom Locks</span></td><td><span class="sev sev-high">24 hrs</span></td></tr>
+            <tr><td>Repeated product defect (3+)</td><td>Escalate + halt suspect batch</td><td><span class="own-atom">Atom Locks</span></td><td><span class="sev sev-high">Same day</span></td></tr>
+            <tr><td>VC Voice of Customer = Poor</td><td>Flag to growth + investigate root cause</td><td><span class="own-shared">Both</span></td><td><span class="sev sev-high">48 hrs</span></td></tr>
+            <tr><td>Rating drops below 4.0</td><td>Alert growth — review listing & product</td><td><span class="own-shared">Both</span></td><td><span class="sev sev-high">48 hrs</span></td></tr>
+            <tr><td>A-to-Z claim filed</td><td>Respond with evidence in SC</td><td><span class="own-atom">Atom Locks</span></td><td><span class="sev sev-high">24 hrs</span></td></tr>
+            <tr><td>Review bombing (5+ in 48 hrs)</td><td>Alert growth + report to Amazon</td><td><span class="own-shared">Both</span></td><td><span class="sev sev-high">Same day</span></td></tr>
+            <tr><td>Fake/policy-violating review</td><td>Report to Amazon for removal</td><td><span class="own-growth">Growth Team</span></td><td><span class="sev sev-med">48 hrs</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rule rule-red">Never offer refunds or replacements outside Amazon's official returns process. Off-platform resolution risks policy violation on both SC and VC and cannot be traced if a customer files a claim.</div>
+    </div>
+
+    <!-- ─── FINANCE ─── -->
+    <div class="panel" id="panel-finance">
+      <div class="owner-banner banner-atom">
+        <div class="banner-emoji">📑</div>
+        <div class="banner-body">
+          <div class="banner-title">Atom Locks owns finance & compliance</div>
+          <div class="banner-desc">Settlement reconciliation, GST, reimbursements, and VC chargeback management. Growth flags discrepancies — Atom Locks investigates and resolves. Multiple time-sensitive windows apply across both platforms.</div>
+        </div>
+      </div>
+
+      <div class="platform-row">
+        <span class="pt-label">Platforms</span>
+        <span class="pt-chip pt-sc">SC — FBA settlements & reimbursements</span>
+        <span class="pt-chip pt-vc">VC — invoices, shortages & chargebacks</span>
+      </div>
+
+      <div class="sop-card">
+        <div class="card-header">
+          <span class="badge b-monthly">Monthly — by 5th</span>
+          <span class="card-title">Amazon settlement & invoice reconciliation</span>
+          <span class="badge b-atom">Atom Locks</span>
+        </div>
+        <ul class="steps">
+          <li class="step-item"><span class="step-num sn-atom">1</span><span class="step-text"><span class="platform-tag pt-sc">SC</span> Download settlement report: Payments → All Statements. Reconcile against expected revenue for the period. <span class="step-tag tag-owns">you own</span></span></li>
+          <li class="step-item"><span class="step-num sn-atom">2</span><span class="step-text"><span class="platform-tag pt-vc">VC</span> Download remittance advice from Vendor Central → Payments. Match every Amazon PO invoice against actual payment received. Dispute shortages within <strong>30 days</strong>. <span class="step-tag tag-sla">file within 30 days</span></span></li>
+          <li class="step-item"><span class="step-num sn-atom">3</span><span class="step-text"><span class="platform-tag pt-sc">SC</span> Check for FBA fee discrepancies — incorrect weight or dimension charges. Growth flags weekly; Atom Locks files the reimbursement request. <span class="step-tag tag-sla">file within 30 days</span></span></li>
+          <li class="step-item"><span class="step-num sn-warn">!</span><span class="step-text"><span class="platform-tag pt-sc">SC</span> Check for <strong>lost/damaged inventory at FBA</strong>. File reimbursement claim within <strong>9 months</strong> of shipment creation — after that, Amazon will not honor it. <span class="step-tag tag-block">time-sensitive</span></span></li>
+          <li class="step-item"><span class="step-num sn-warn">!</span><span class="step-text"><span class="platform-tag pt-vc">VC</span> Review <strong>chargeback notices</strong> (late delivery, PO violations, labelling issues). Dispute invalid chargebacks via Contact Us within <strong>30 days</strong> of notice — after that they are non-disputable. <span class="step-tag tag-block">time-sensitive</span></span></li>
+          <li class="step-item"><span class="step-num sn-atom">6</span><span class="step-text">Share monthly revenue and ad spend with your accountant for <strong>GST filing</strong>. Ad spend on Amazon qualifies for GST input credit. <span class="step-tag tag-owns">you own</span></span></li>
+          <li class="step-item"><span class="step-num sn-growth">G</span><span class="step-text">Growth provides a monthly ad spend summary broken down by campaign by the <strong>3rd of every month</strong>. <span class="step-tag tag-growth">growth provides</span></span></li>
+        </ul>
+      </div>
+
+      <div class="rule rule-amber"><strong>SC:</strong> Amazon's reimbursement window for lost FBA inventory is 9 months from shipment creation — not delivery. Set a reminder to audit every shipment at the 6-month mark.</div>
+      <div class="rule rule-amber"><strong>VC:</strong> Chargeback disputes must be filed within 30 days of notice. Keep a log of every PO, delivery confirmation, and label audit — these are your evidence in every dispute.</div>
+      <div class="rule rule-blue">Keep a running log of every FBA Shipment ID, unit count, and check-in confirmation (SC) and every VC PO acknowledgement and delivery receipt. These are your only evidence when money is disputed.</div>
+    </div>
+
+    <!-- ─── CONTENT CREATION ─── -->
+    <div class="panel" id="panel-content">
+      <div class="owner-banner banner-shared">
+        <div class="banner-emoji">📸</div>
+        <div class="banner-body">
+          <div class="banner-title">Shared ownership — clear SLA required</div>
+          <div class="banner-desc">Growth provides brief + strategy + references. Atom Locks executes creatives within the agreed timeline. Delays in either direction stall launches and listing refreshes on both Seller Central and Vendor Central.</div>
+        </div>
+      </div>
+
+      <div class="sop-card">
+        <div class="card-header">
+          <span class="badge b-trigger">Content Ownership Matrix</span>
+          <span class="card-title">Who does what — zero ambiguity</span>
+        </div>
+        <table class="sla-table">
+          <thead><tr><th>Deliverable</th><th>Growth Team</th><th>Atom Locks</th><th>SLA</th></tr></thead>
+          <tbody>
+            <tr><td>Listing copy (title, bullets)</td><td class="own-growth">Writes & optimizes</td><td class="own-atom">Reviews for accuracy</td><td><span class="sev sev-med">Approval in 48 hrs</span></td></tr>
+            <tr><td>Photography brief</td><td class="own-growth">Creates brief + references</td><td class="own-atom">Books shoot, delivers files</td><td><span class="sev sev-med">Files in 5 days post-shoot</span></td></tr>
+            <tr><td>A+ Content layout (SC)</td><td class="own-growth">Designs and submits</td><td class="own-atom">Approves factual accuracy</td><td><span class="sev sev-med">Approval in 48 hrs</span></td></tr>
+            <tr><td>Enhanced Content (VC)</td><td class="own-growth">Submits via VC content portal</td><td class="own-atom">Approves factual accuracy</td><td><span class="sev sev-med">Approval in 48 hrs</span></td></tr>
+            <tr><td>Video production</td><td class="own-growth">Script + direction brief</td><td class="own-atom">Shoots, edits, delivers</td><td><span class="sev sev-low">Final file in 7 days</span></td></tr>
+            <tr><td>Storefront design</td><td class="own-growth">Designs and builds</td><td class="own-atom">Final approval</td><td><span class="sev sev-med">Approval in 48 hrs</span></td></tr>
+            <tr><td>Packaging updates</td><td class="own-growth">Briefs dieline changes</td><td class="own-atom">Executes with supplier</td><td><span class="sev sev-low">Timeline agreed per project</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rule rule-red">If Atom Locks delays an approval by more than 48 hours — growth team logs it in writing. Missed SLAs are tracked because they explain missed revenue targets.</div>
+      <div class="rule rule-amber">Approval means factual sign-off only. Do not rewrite copy during approval. Flag what is factually wrong — style and tone edits are growth team's call.</div>
+    </div>
+
+    <!-- ─── WEEKLY REVIEW ─── -->
+    <div class="panel" id="panel-review">
+      <div class="owner-banner banner-shared">
+        <div class="banner-emoji">📊</div>
+        <div class="banner-body">
+          <div class="banner-title">Growth presents · Atom Locks decides fast</div>
+          <div class="banner-desc">The weekly review is where decisions get made — not WhatsApp threads. Any decision affecting budget, pricing, or launch dates must be confirmed in the weekly review or over email. Not chat.</div>
+        </div>
+      </div>
+
+      <div class="sop-card">
+        <div class="card-header">
+          <span class="badge b-weekly">Every Monday</span>
+          <span class="card-title">Weekly review — roles, rules & agenda</span>
+        </div>
+        <ul class="steps">
+          <li class="step-item"><span class="step-num sn-growth">G</span><span class="step-text">Growth prepares dashboard + <strong>3 wins / 3 problems / 5 next actions</strong> before the call. Covers performance across both SC and VC. Sent by Monday 10 AM. <span class="step-tag tag-growth">growth prepares</span></span></li>
+          <li class="step-item"><span class="step-num sn-atom">A</span><span class="step-text">Atom Locks reviews the dashboard <strong>before the call — not during</strong>. Come with questions, not requests to re-explain data. <span class="step-tag tag-owns">atom reviews first</span></span></li>
+          <li class="step-item"><span class="step-num sn-neutral">→</span><span class="step-text">Call agenda: <strong>10 min data review → 10 min decisions needed → 5 min next week's actions</strong>. Maximum 30 minutes. <span class="step-tag tag-sla">30 min max</span></span></li>
+          <li class="step-item"><span class="step-num sn-neutral">→</span><span class="step-text">Every action item gets an <strong>owner and a due date</strong> before the call ends. No open-ended action items. <span class="step-tag tag-do">non-negotiable</span></span></li>
+          <li class="step-item"><span class="step-num sn-growth">G</span><span class="step-text">Growth sends <strong>call summary + action list within 2 hours</strong> of call ending. Atom Locks confirms receipt. <span class="step-tag tag-sla">summary in 2 hrs</span></span></li>
+        </ul>
+      </div>
+
+      <div class="rule rule-green">The weekly review is the only place where strategic decisions are made. If it doesn't get decided here, it gets delayed by a week — and that delay compounds.</div>
+      <div class="rule rule-amber">If Atom Locks cannot attend the Monday call — send a delegate with decision authority. A call without decision-making power from the client side wastes everyone's time.</div>
+    </div>
+
+    <!-- ─── SALES TARGETS ─── -->
+    <div class="panel" id="panel-targets">
+      <div class="owner-banner banner-shared">
+        <div class="banner-emoji">🎯</div>
+        <div class="banner-body">
+          <div class="banner-title">Joint ownership — growth drives, Atom Locks enables</div>
+          <div class="banner-desc">Growth drives the revenue number through ads, listings, and ranking. Atom Locks enables execution through inventory, pricing, and approvals. Neither team can hit targets without the other — across Seller Central and Vendor Central.</div>
+        </div>
+      </div>
+
+      <div class="sop-card">
+        <div class="card-header">
+          <span class="badge b-monthly">By 25th of each month</span>
+          <span class="card-title">Monthly target setting — how it works</span>
+        </div>
+        <ul class="steps">
+          <li class="step-item"><span class="step-num sn-growth">G</span><span class="step-text">Growth sets monthly revenue forecast by <strong>25th of prior month</strong> — covering SC ad sales, organic sales, and VC confirmed PO volume. Shared with Atom Locks. <span class="step-tag tag-growth">growth forecasts</span></span></li>
+          <li class="step-item"><span class="step-num sn-atom">A</span><span class="step-text">Atom Locks confirms within 48 hours: (a) <strong>inventory available to support target</strong> on SC and VC, (b) ad budget approved, (c) no pricing or product changes planned. <span class="step-tag tag-approve">atom enables</span></span></li>
+          <li class="step-item"><span class="step-num sn-neutral">→</span><span class="step-text">If inventory or budget cannot support the target — <strong>target is revised before month starts</strong>, not mid-month when it's too late to fix. <span class="step-tag tag-do">revise upfront</span></span></li>
+          <li class="step-item"><span class="step-num sn-warn">!</span><span class="step-text">If target is missed → <strong>post-mortem within 5 days</strong>: traffic problem (growth) / conversion problem (shared) / stock or price or VC availability problem (Atom Locks). <span class="step-tag tag-block">both attend</span></span></li>
+        </ul>
+      </div>
+
+      <div class="sop-card">
+        <div class="card-header">
+          <span class="badge b-trigger">Miss Analysis Framework</span>
+          <span class="card-title">When a monthly target is missed — find the real cause</span>
+        </div>
+        <div class="decision">
+          <div class="decision-q">Where did the miss come from?</div>
+          <div class="decision-row">
+            <div class="dchoice red"><b>Traffic dropped (SC)</b>Sessions down, spend available. Growth owns — keyword ranking, ad structure, or suppression issue.</div>
+            <div class="dchoice amber"><b>CVR dropped</b>Sessions stable, orders dropped. Shared — price, reviews, listing quality, or competitor. Joint review.</div>
+            <div class="dchoice red"><b>Stock / VC availability</b>Stockout on SC, unanswered VC PO, wrong price, late approval. Atom Locks owns — execution was the bottleneck.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rule rule-green">A revenue miss is never just one team's fault. The post-mortem is not a blame meeting — it's a diagnostic. Find the lever that broke and fix it before the next month starts.</div>
+      <div class="rule rule-blue">Growth cannot compensate for a stockout or a rejected VC PO. Atom Locks cannot compensate for a poorly managed campaign. Interdependency is the operating model — respect it.</div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+</div><!-- /app -->
+
+<script>
+const meta = {
+  inv:      ['Inventory & Supply Chain',   'Stock planning · Seller Central & Vendor Central · Stockout prevention'],
+  pricing:  ['Pricing Decisions',          'Competitor strategy · Margin guardrails · SC direct & VC suggested pricing'],
+  catalog:  ['Catalog & Compliance',       'Product specs · Brand Registry · Suppression response · Both platforms'],
+  creative: ['Creative Production',        'Growth directs · Atom Locks produces · Handoff model'],
+  cx:       ['Customer Experience',        'Returns & complaints · Review hygiene · VC Voice of Customer'],
+  finance:  ['Finance & Compliance',       'SC settlements · VC invoices & chargebacks · GST · Reimbursements'],
+  content:  ['Content Creation',           'Brief strategy · Creative execution · Approval SLAs'],
+  review:   ['Weekly Review',              'Monday cadence · Decision ownership · 30-minute format'],
+  targets:  ['Sales Targets',              'Joint ownership · SC + VC monthly forecasting · Miss analysis'],
+};
+function show(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('page-title').textContent = meta[id][0];
+  document.getElementById('page-sub').textContent   = meta[id][1];
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
